@@ -1,19 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Briefly — legal document assistant</title>
   <link rel="icon" type="image/svg+xml" href="mascot.svg" />
   <link rel="stylesheet" href="styles.css" />
-  <script>
-    // Auth guard + theme before first paint (no flash)
-    if (!localStorage.getItem("token")) window.location.replace("/login");
-    var t = localStorage.getItem("theme");
-    if (t) document.documentElement.setAttribute("data-theme", t);
-  </script>
+  <link href="https://fonts.googleapis.com" rel="stylesheet">
+  <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap"
+    rel="stylesheet" />
+  <!-- <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/> -->
+  <!-- <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/> -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
 </head>
+
 <body>
+  <script>
+    if (!localStorage.getItem("user_id")) {
+      window.location.href = "login.html";
+    }
+  </script>
 
   <!-- Icon sprite -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -38,30 +47,16 @@
 
   <!-- Top Bar -->
   <header class="topbar">
-    <div class="topbar-left">
-      <button class="icon-btn" id="menuToggle" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false">
-        <svg class="icon"><use href="#i-menu"/></svg>
-      </button>
-      <div class="logo">
-        <img class="logo-mark" src="mascot.svg" alt="" width="30" height="30" />
-        Briefly <small>Legal document assistant</small>
-      </div>
+    <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]"><a href="home.html">Jolly LLB</a></h2>
+
+    <div class="profile">
+      <button class="logout-btn" onclick="logout()">Logout</button>
+      <a href="profile.html">
+        <img src="profile_icon.png" alt="Profile Icon" style="width:50px;height:50px;">
+      </a>
+
     </div>
 
-    <div class="topbar-right">
-      <div class="user-menu">
-        <button class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
-          <span class="avatar" id="avatar">?</span>
-          <span class="user-name" id="userName"></span>
-        </button>
-        <div class="user-dropdown" id="userDropdown" hidden>
-          <div class="meta" id="userMeta"></div>
-          <button type="button" id="themeBtn"><svg class="icon-sm"><use href="#i-theme"/></svg> Toggle theme</button>
-          <a href="/admin" id="adminLink" hidden style="display:none;padding:8px 12px;color:inherit;text-decoration:none;font-size:14px">Admin dashboard</a>
-          <button type="button" id="logoutBtn"><svg class="icon-sm"><use href="#i-logout"/></svg> Log out</button>
-        </div>
-      </div>
-    </div>
   </header>
 
   <div class="chat-wrapper">
@@ -99,28 +94,45 @@
     <section class="chat-section">
       <div id="chatContainer" class="chat-container" role="log" aria-live="polite" aria-label="Conversation"></div>
 
-      <footer class="composer">
-        <div class="composer-inner">
-          <div class="chips" id="chips" aria-label="Selected documents"></div>
-          <div class="input-row">
-            <label for="question" class="sr-only">Ask a question</label>
-            <textarea id="question" rows="1" placeholder="Ask about a clause, party, date, obligation…"></textarea>
-            <button class="send-btn" id="sendBtn" aria-label="Send message" disabled>
-              <svg class="icon"><use href="#i-send"/></svg>
-            </button>
-          </div>
-          <p class="disclaimer"><svg class="icon-sm"><use href="#i-scale"/></svg>AI-generated and may contain errors. Not legal advice — verify against the source document.</p>
-          <div class="hint-row">
-            <span class="hint" id="hint" aria-live="polite"></span>
-          </div>
+      <div id="chatContainer" class="chat-container">
+        <div class="message assistant">
+          Hi 👋
+          Upload a PDF and start asking questions from it.
         </div>
       </footer>
     </section>
   </div>
 
-  <div class="toasts" id="toasts" aria-live="polite"></div>
-  <div class="drop-overlay" id="dropOverlay"><div>Drop PDF to upload</div></div>
+  <footer class="chat-input-bar">
+
+    <!-- PDF Selector -->
+    <div class="pdf-select-box">
+      <div class="pdf-select-header">
+        📄 PDFs <span>Select up to 3</span>
+      </div>
+      <select id="pdfSelect" multiple></select>
+    </div>
+
+    <!-- Upload -->
+    <div class="upload-inline">
+      <input type="file" id="pdfUpload" hidden />
+      <button onclick="document.getElementById('pdfUpload').click()">
+        Choose PDF
+      </button>
+      <button class="upload-btn" onclick="uploadPDF()">Upload</button>
+    </div>
+
+    <!-- Chat Input -->
+    <input type="text" id="question" placeholder="Ask something from the document…"
+      onkeydown="if(event.key==='Enter') askQuestion()" />
+
+    <button class="send-btn" onclick="askQuestion()">➤</button>
+
+  </footer>
 
   <script src="script.js"></script>
+
+
 </body>
+
 </html>

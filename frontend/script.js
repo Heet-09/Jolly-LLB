@@ -1,102 +1,57 @@
 // frontend/script.js
-const API = "";
-const MAX_DOCS = 3;
+const API = "http://localhost:5558";
 
-const TOKEN = localStorage.getItem("token");
-const USERNAME = localStorage.getItem("username") || "";
-
-if (!TOKEN) window.location.replace("/login");
-
-/* ---------------------------------------------------------
-   State
---------------------------------------------------------- */
-let docs = [];                       // server documents
-let uploads = [];                    // in-flight / failed local uploads
-let conversations = [];              // cached conversation list
-let selected = new Set();            // selected document ids (new chats)
-let activeId = null;                 // active conversation id
-let manageMode = false;              // bulk-delete selection mode
-let bulk = new Set();                // document ids ticked for deletion
-let bulkArmed = false;               // first click of the two-step bulk confirm
-let activeDocIds = [];               // documents tied to the active conversation
-let activeDocNames = {};             // id -> filename for the active conversation
-let lastQuestion = "";
-let controller = null;               // AbortController of the streaming request
-let streaming = false;
-let openSeq = 0;                     // guards against stale conversation loads
-let pollTimer = null;
-const autoSelectIds = new Set();     // docs uploaded this session, selected once ready
-const prevStatus = new Map();
+const chat = document.getElementById("chatContainer");
+const CURRENT_USER_ID = localStorage.getItem("user_id");
+const CURRENT_USERNAME = localStoragecmd.getItem("username");
+let ACTIVE_CONVERSATION_ID = null;
+let ACTIVE_CONVERSATION_PDFS = [];
 
 
-/* ---------------------------------------------------------
-   DOM
---------------------------------------------------------- */
-const $ = id => document.getElementById(id);
-const chat = $("chatContainer");
-const chatInner = document.createElement("div");
-chatInner.className = "chat-inner";
-chat.appendChild(chatInner);
-
-const input = $("question");
-const sendBtn = $("sendBtn");
-const hintEl = $("hint");
-
-/* ---------------------------------------------------------
-   Small helpers
---------------------------------------------------------- */
-const SVG_NS = "http://www.w3.org/2000/svg";
-function icon(name, cls = "icon-sm") {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("class", cls);
-  const use = document.createElementNS(SVG_NS, "use");
-  use.setAttribute("href", `#i-${name}`);
-  svg.appendChild(use);
-  return svg;
+if (!CURRENT_USER_ID) {
+  window.location.href = "login.html";
 }
 
-function h(tag, props = {}, ...children) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === "class") el.className = v;
-    else if (k === "text") el.textContent = v;
-    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
-    else el.setAttribute(k, v === true ? "" : v);
-  }
-  for (const c of children) if (c) el.append(c);
-  return el;
+function addMessage(text, type) {
+  const msg = document.createElement("div");
+  msg.className = `message ${type}`;
+  msg.textContent = text;
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+  return msg;
 }
 
-function toast(message, kind = "info", ms = 4000) {
-  const t = h("div", { class: `toast ${kind}`, text: message });
-  $("toasts").appendChild(t);
-  setTimeout(() => t.remove(), ms);
+function addTypingIndicator() {
+  const msg = document.createElement("div");
+  msg.className = "message assistant loading";
+  msg.innerHTML = `
+    <span class="dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  `;
+  chat.appendChild(msg);
+  chat.scrollTop = chat.scrollHeight;
+  return msg;
 }
 
-let hintTimer = null;
-function setHint(text, warn = false, ms = 5000) {
-  hintEl.textContent = text;
-  hintEl.className = warn ? "hint warn" : "hint";
-  clearTimeout(hintTimer);
-  if (text && ms) hintTimer = setTimeout(() => (hintEl.textContent = ""), ms);
-}
+async function uploadPDF() {
+  const file = document.getElementById("pdfUpload").files[0];
+  if (!file) return;
 
-function errMsg(err, fallback) {
-  if (err && typeof err.detail === "string") return err.detail;
-  if (err && typeof err.message === "string") return err.message;
-  return fallback;
-}
+  addMessage(`Uploading "${file.name}"…`, "assistant");
 
-function isMobile() { return window.matchMedia("(max-width: 860px)").matches; }
+  const formData = new FormData();
+  formData.append("file", file);
+  console.log("Uploading file:", file);
 
-/* ---------------------------------------------------------
-   API wrapper (JWT + auto logout on 401)
---------------------------------------------------------- */
-async function api(path, options = {}) {
-  const res = await fetch(`${API}${path}`, {
-    ...options,
-    headers: { Authorization: `Bearer ${TOKEN}`, ...(options.headers || {}) },
+  await fetch(`${API}/upload`, {
+    headers: {
+      "X-User-Id": CURRENT_USER_ID
+    },
+    method: "POST",
+    body: formData
   });
   if (res.status === 401) {
     logout();
