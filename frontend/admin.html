@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin | Briefly</title>
+  <link rel="icon" type="image/svg+xml" href="mascot.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    var t = localStorage.getItem("theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    if (!localStorage.getItem("token")) window.location.replace("/login");
+  </script>
+  <style>
+    body.admin { display:block; height:auto; min-height:100vh; overflow:auto; background:var(--bg); color:var(--text); }
+    .a-head { display:flex; align-items:center; gap:16px; padding:14px 24px; border-bottom:1px solid var(--border); background:var(--sidebar); position:sticky; top:0; z-index:5; flex-wrap:wrap; }
+    .a-head h1 { font-family:var(--serif); font-size:20px; margin:0; }
+    .a-head .sp { flex:1; }
+    .a-head a, .a-head button, .a-head select { color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; text-decoration:none; }
+    .tabs { display:flex; gap:4px; padding:0 24px; border-bottom:1px solid var(--border); overflow-x:auto; }
+    .tabs button { background:none; border:0; border-bottom:2px solid transparent; color:var(--muted); padding:12px 14px; font-size:14px; cursor:pointer; white-space:nowrap; }
+    .tabs button.on { color:var(--text); border-bottom-color:var(--accent); }
+    main.a-main { padding:24px; max-width:1300px; margin:0 auto; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; margin-bottom:20px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; }
+    .card .k { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+    .card .v { font-size:26px; font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums; }
+    .card .s { color:var(--muted); font-size:12px; margin-top:2px; }
+    .card.bad .v { color:var(--danger); } .card.good .v { color:var(--success); } .card.warn .v { color:var(--warning); }
+    .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:16px; margin-bottom:20px; }
+    h2 { font-family:var(--serif); font-size:16px; margin:0 0 10px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:var(--muted); font-weight:500; font-size:12px; white-space:nowrap; }
+    td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+    .wrap { overflow-x:auto; }
+    .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; background:var(--surface-2); }
+    .pill.ok,.pill.ready { color:var(--success); } .pill.error,.pill.failed { color:var(--danger); } .pill.empty,.pill.pending,.pill.processing { color:var(--warning); }
+    .muted { color:var(--muted); } .trunc { max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    svg.chart { width:100%; height:150px; display:block; }
+    .legend { font-size:12px; color:var(--muted); margin-top:4px; display:flex; gap:14px; }
+    .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+    .err { color:var(--danger); padding:20px; }
+    pre { margin:0; white-space:pre-wrap; font-size:12px; }
+  </style>
+</head>
+<body class="admin">
+  <header class="a-head">
+    <h1>Briefly · Admin</h1>
+    <span class="muted" id="updated"></span>
+    <span class="sp"></span>
+    <select id="range" aria-label="Time range">
+      <option value="1">Last hour</option><option value="24" selected>Last 24 h</option>
+      <option value="168">Last 7 days</option><option value="720">Last 30 days</option>
+    </select>
+    <button id="refresh" type="button">Refresh</button>
+    <a href="/">← Back to app</a>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-t="overview" class="on">Overview</button>
+    <button data-t="ai">AI &amp; RAG</button>
+    <button data-t="events">Question log</button>
+    <button data-t="ingestion">Ingestion</button>
+    <button data-t="users">Users</button>
+    <button data-t="system">System</button>
+  </nav>
+  <main class="a-main" id="view"><p class="muted">Loading…</p></main>
+  <script src="admin.js"></script>
+</body>
+</html>

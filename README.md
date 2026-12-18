@@ -10,13 +10,19 @@ A Retrieval-Augmented Generation (RAG) application where users can:
 
 The backend is a FastAPI app and also serves the frontend static files from the `frontend/` folder.
 
+## Screenshot
+
+![Chat page: a conversation about the Indian Contract Act with a cited source](docs/chat-page.png)
+
+*The chat page: matters on the left, case documents below them, and an answer citing its source document and page. The screenshot shows sample data.*
+
 ## Project Structure
 
 - `backend/`: API, RAG pipeline, DB models, conversation history
 - `frontend/`: HTML/CSS/JS client pages
-- `evaluation/`: offline evaluation scripts and datasets
-- `render.yaml`: Render deployment config
+- `docs/`: README images
 - `Dockerfile`: container build for backend
+- `buildspec.yml`: AWS CodeBuild pipeline
 
 ## Key Features
 
@@ -45,7 +51,7 @@ The backend is a FastAPI app and also serves the frontend static files from the 
 
 ## Environment Variables
 
-Create a `.env` file at the project root (`using_html/.env`).
+Create a `.env` file at the project root (`.env` next to `backend/`).
 
 Required values:
 
@@ -56,13 +62,14 @@ Example:
 
 ```env
 api_key=your_groq_api_key
+JWT_SECRET=a_long_random_string
 DATABASE_URL=mysql+pymysql://username:password@127.0.0.1:3306/chatdb
 ```
 
 Notes:
 
-- The backend reads `.env` from project root in `backend/rag.py`.
-- If `DATABASE_URL` is missing, code falls back to a hardcoded MySQL URL in `backend/db.py`.
+- All settings are read from the environment or the root `.env` by `backend/app/config.py`.
+- `DATABASE_URL` is required. Set `JWT_SECRET` in production, otherwise a random one is generated per start and logins don't survive restarts.
 - Do not commit real secrets.
 
 ## Local Setup (Windows PowerShell)
@@ -82,19 +89,13 @@ python -m venv .venv
 pip install -r backend/requirements.txt
 ```
 
-3. Initialize database tables
-
-```powershell
-cd backend
-python init_db.py
-cd ..
-```
+3. Database tables are created on startup, and the `conversations.title` and `messages.sources` columns are added automatically to an existing database. If you have a database from the old flat backend, drop and recreate it first: the `conversations`, `documents` and password schema changed, and old plaintext passwords can't be used.
 
 4. Start the API server
 
 ```powershell
 cd backend
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 5. Open app in browser
@@ -102,6 +103,13 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 - `http://localhost:8000`
 
 The frontend is served by FastAPI static mounting, so no separate frontend server is needed.
+
+## Tests
+
+```powershell
+cd backend
+pytest
+```
 
 ## First Run Flow
 
@@ -115,41 +123,22 @@ The frontend is served by FastAPI static mounting, so no separate frontend serve
 
 - `POST /auth/signup`
 - `POST /auth/login`
-- `POST /upload` (requires `X-User-Id` header)
-- `GET /collections` (requires `X-User-Id` header)
-- `POST /ask` (requires `X-User-Id` header, streaming response)
-- `GET /conversations` (requires `X-User-Id` header)
-- `GET /conversations/{conversation_id}/messages` (requires `X-User-Id` header)
+All routes except auth and health need an `Authorization: Bearer <token>` header.
+
+- `POST /upload` (PDF, indexed in the background)
+- `GET /documents` (status: `pending`, `processing`, `ready`, `failed`)
+- `POST /ask` (streaming answer; response headers `X-Conversation-Id` and `X-Sources`, a JSON list of `{document, page}`)
+- `GET /conversations`
+- `PATCH /conversations/{conversation_id}` (rename: `{"title": "..."}`, blank resets to the automatic title)
+- `DELETE /conversations/{conversation_id}` (removes the chat and its messages, keeps the documents)
+- `GET /conversations/{conversation_id}/messages` (assistant messages include `sources`)
 - `GET /api/health`
-
-## Evaluation
-
-Evaluation scripts live in `evaluation/`.
-
-Run from project root:
-
-```powershell
-python evaluation/run_rag_eval_runner.py
-```
-
-Before running, verify dataset and collection names inside:
-
-- `evaluation/run_rag_eval_runner.py`
-- `evaluation/golden_dataset_v1.json`
-
-Outputs are written to `evaluation/eval_outputs/`.
 
 ## Deployment
 
-- Render config: `render.yaml`
-- Docker build: `Dockerfile`
+- Docker build: `Dockerfile` (starts `uvicorn app.main:app` on port 8000)
 - AWS build pipeline: `buildspec.yml`
-
-Render start command currently uses:
-
-```bash
-uvicorn backend.main:app --host 0.0.0.0 --port $PORT
-```
+- `APP_ENV=dev` or `prod` needs `S3_BUCKET`, `CHROMA_HOST`/`CHROMA_PORT`, `JWT_SECRET` and a non-SQLite `DATABASE_URL`; the app refuses to start without them.
 
 ## Troubleshooting
 
@@ -162,17 +151,15 @@ uvicorn backend.main:app --host 0.0.0.0 --port $PORT
   - Confirm `api_key` is set and valid.
   - Check backend logs for retrieval/LLM exceptions.
 - Empty PDF list:
-  - Ensure you are logged in and `X-User-Id` is being sent by frontend (stored in `localStorage`).
+  - Ensure you are logged in: the frontend sends the JWT stored in `localStorage` as `Authorization: Bearer <token>`.
 
 ## Current Limitations
 
-- Authentication currently stores plain passwords (not production-safe yet).
-- Some schema pieces (for conversation summaries) may require additional migration SQL depending on DB state.
-- `backend/requirements.txt` includes `pypdfcd`, which may not be needed; keep as-is unless you validate and clean dependencies.
+- Passwords are hashed with argon2 and sessions use JWT, but there is no password reset or email verification.
+- Schema changes are applied automatically at startup; there are no Alembic migrations yet.
 
 ## Suggested Next Improvements
 
-1. Add password hashing (bcrypt/argon2) and JWT auth.
-2. Add DB migrations (Alembic) including conversation summary tables.
-3. Cache BM25 indexes per collection to reduce latency.
-4. Add test coverage for auth, upload, and streaming ask endpoints.
+1. Add DB migrations (Alembic).
+2. Add an offline evaluation set and runner (golden dataset + RAGAS).
+3. Add test coverage for streaming `/ask` edge cases.
