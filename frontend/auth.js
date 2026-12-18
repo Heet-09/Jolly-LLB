@@ -1,4 +1,4 @@
-const API = "http://localhost:5558";
+const API = "";
 
 /* ---------- SIGNUP ---------- */
 async function signup() {
