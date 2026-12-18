@@ -1,45 +1,86 @@
-<!-- frontend/index.html -->
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <title>PDF AI Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Briefly — legal document assistant</title>
+  <link rel="icon" type="image/svg+xml" href="mascot.svg" />
   <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com" rel="stylesheet">
+  <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap"
+    rel="stylesheet" />
+  <!-- <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/> -->
+  <!-- <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/> -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
 </head>
+
 <body>
+  <script>
+    if (!localStorage.getItem("user_id")) {
+      window.location.href = "login.html";
+    }
+  </script>
 
   <!-- Top Bar -->
   <header class="topbar">
-    <div class="logo">📄 PDF AI Chat</div>
-    <button class="logout-btn" onclick="logout()">Logout</button>
+    <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]"><a href="home.html">Jolly LLB</a></h2>
+
+    <div class="profile">
+      <button class="logout-btn" onclick="logout()">Logout</button>
+      <a href="profile.html">
+        <img src="profile_icon.png" alt="Profile Icon" style="width:50px;height:50px;">
+      </a>
+
+    </div>
+
   </header>
 
-  <!-- Main Chat Area -->
-  <main class="chat-wrapper">
+  <div class="chat-wrapper">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <!-- Sidebar -->
-    <aside class="conversation-list">
-      <div class="sidebar-header">
-        <h4>Your Chats</h4>
-        <button class="new-chat-btn" onclick="startNewChat()">➕ New Chat</button>
-      </div>
+    <aside class="sidebar" id="sidebar" aria-label="Matters and case documents">
+      <section class="sidebar-section grow">
+        <button class="btn btn-primary new-chat-btn" id="newChatBtn">
+          <svg class="icon-sm"><use href="#i-plus"/></svg> New matter
+        </button>
+        <h2 class="section-title">Matters</h2>
+        <div class="scroll-list" id="conversationList"></div>
+      </section>
 
-      <div id="conversationList"></div>
+      <section class="sidebar-section" aria-label="Case documents">
+        <h2 class="section-title">
+          Case documents
+          <span class="counter" id="selCounter" aria-live="polite">0/3 selected</span>
+        </h2>
+
+        <button type="button" class="dropzone" id="dropzone">
+          <svg class="icon"><use href="#i-upload"/></svg>
+          <strong>Click to upload</strong> or drag PDFs here
+        </button>
+        <input type="file" id="pdfUpload" accept="application/pdf,.pdf" multiple hidden aria-label="Upload PDF files" />
+
+        <div class="docs-toolbar" id="docsToolbar" hidden></div>
+        <div class="docs-list" id="docsList"></div>
+        <div class="lock-note" id="lockNote" hidden>This matter is tied to its documents. Start a new matter to review different ones.</div>
+      </section>
     </aside>
-
 
     <!-- Chat -->
     <section class="chat-section">
-      <div class="active-user" id="activeUser"></div>
+      <div id="chatContainer" class="chat-container" role="log" aria-live="polite" aria-label="Conversation"></div>
 
       <div id="chatContainer" class="chat-container">
         <div class="message assistant">
-          Hi 👋  
+          Hi 👋
           Upload a PDF and start asking questions from it.
         </div>
-      </div>
+      </footer>
     </section>
-  </main>
-
+  </div>
 
   <footer class="chat-input-bar">
 
@@ -61,23 +102,16 @@
     </div>
 
     <!-- Chat Input -->
-    <input
-      type="text"
-      id="question"
-      placeholder="Ask something from the document…"
-      onkeydown="if(event.key==='Enter') askQuestion()"
-    />
+    <input type="text" id="question" placeholder="Ask something from the document…"
+      onkeydown="if(event.key==='Enter') askQuestion()" />
 
     <button class="send-btn" onclick="askQuestion()">➤</button>
 
   </footer>
 
   <script src="script.js"></script>
-  <script>
-  if (!localStorage.getItem("user_id")) {
-    window.location.href = "login.html";
-  }
-</script>
+
 
 </body>
+
 </html>

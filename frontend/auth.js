@@ -1,4 +1,4 @@
-const API = "";
+const API = "http://localhost:5558";
 
 /* ---------- SIGNUP ---------- */
 async function signup() {
@@ -40,55 +40,93 @@ async function signup() {
 
   localStorage.setItem("user_id", data.user_id);
   localStorage.setItem("username", data.username);
-
-  window.location.href = "index.html";
+  console.log("Signed in as:", data.username);
+  window.location.href = "login.html";
 }
 
-/* ---------- LOGIN ---------- */
-async function login() {
-  const username = document
-    .getElementById("loginUsername")
-    .value
-    .trim();
-  const password = document
-    .getElementById("loginPassword")
-    .value
-    .trim();
+/* ---------- inline errors ---------- */
+function setFieldError(field, message) {
+  const wrap = document.getElementById(`${field}Field`);
+  const err = document.getElementById(`${field}Error`);
+  wrap.classList.toggle("invalid", !!message);
+  err.textContent = message || "";
+  document.getElementById(field).setAttribute("aria-invalid", message ? "true" : "false");
+}
 
-  if (!username) {
-    alert("Username required");
-    return;
-  }
+function setFormError(message) {
+  formError.hidden = !message;
+  formError.textContent = message || "";
+}
 
-  if (!password) {
-    alert("Password required");
-    return;
-  }
+function setLoading(on) {
+  submitBtn.disabled = on;
+  submitBtn.innerHTML = on
+    ? `<span class="spinner"></span> ${mode === "login" ? "Logging in…" : "Creating account…"}`
+    : submitLabel;
+}
 
-  const res = await fetch(
-    `${API}/auth/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`,
-    { method: "POST" }
-  );
+[usernameEl, passwordEl].forEach(el =>
+  el.addEventListener("input", () => {
+    setFieldError(el.id, "");
+    setFormError("");
+  }));
 
-  if (res.status === 404) {
-    alert("User not found. Please sign up.");
-    return;
-  }
+/* ---------- submit ---------- */
+let redirecting = false;
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  setFormError("");
 
-  if (res.status === 401) {
-    alert("Invalid password.");
-    return;
-  }
+  const username = usernameEl.value.trim();
+  const password = passwordEl.value; // not trimmed: spaces may be intentional
 
-  if (!res.ok) {
-    alert("Login failed");
-    return;
+  setFieldError("username", username ? "" : "Please enter a username.");
+  setFieldError("password", password ? "" : "Please enter a password.");
+  if (!username) return usernameEl.focus();
+  if (!password) return passwordEl.focus();
+
+  setLoading(true);
+  try {
+    const res = await fetch(`${API}/auth/${mode}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+
+    if (res.status === 409) {
+      setFieldError("username", "That username is taken. Try another one.");
+      usernameEl.focus();
+      return;
+    }
+    if (res.status === 401) {
+      setFormError("Incorrect username or password.");
+      passwordEl.select();
+      return;
+    }
+    if (!res.ok) {
+      setFormError(mode === "login"
+        ? "Couldn't log you in. Please try again."
+        : "Couldn't create your account. Please try again.");
+      return;
+    }
+
+    const data = await res.json();
+    localStorage.setItem("token", data.access_token);
+    localStorage.setItem("user_id", data.user_id);
+    localStorage.setItem("username", data.username);
+    redirecting = true;
+    window.location.href = "/";
+  } catch {
+    setFormError("Can't reach the server. Check your connection and try again.");
+  } finally {
+    if (!redirecting) setLoading(false); // stay disabled while redirecting
   }
 
   const data = await res.json();
 
   localStorage.setItem("user_id", data.user_id);
   localStorage.setItem("username", data.username);
+  console.log("Logged in as:", data.username);
 
-  window.location.href = "index.html";
+  window.location.href = "home.html";
 }
