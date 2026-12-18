@@ -1,10 +1,11 @@
-<!-- frontend/index.html -->
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8" />
-  <title>PDF AI Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Briefly — legal document assistant</title>
+  <link rel="icon" type="image/svg+xml" href="mascot.svg" />
   <link rel="stylesheet" href="styles.css" />
   <link href="https://fonts.googleapis.com" rel="stylesheet">
   <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
@@ -37,32 +38,49 @@
 
   </header>
 
-  <!-- Main Chat Area -->
-  <main class="chat-wrapper">
+  <div class="chat-wrapper">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <!-- Sidebar -->
-    <aside class="conversation-list">
-      <div class="sidebar-header">
-        <h4>Your Chats</h4>
-        <button class="new-chat-btn" onclick="startNewChat()">➕ New Chat</button>
-      </div>
+    <aside class="sidebar" id="sidebar" aria-label="Matters and case documents">
+      <section class="sidebar-section grow">
+        <button class="btn btn-primary new-chat-btn" id="newChatBtn">
+          <svg class="icon-sm"><use href="#i-plus"/></svg> New matter
+        </button>
+        <h2 class="section-title">Matters</h2>
+        <div class="scroll-list" id="conversationList"></div>
+      </section>
 
-      <div id="conversationList"></div>
+      <section class="sidebar-section" aria-label="Case documents">
+        <h2 class="section-title">
+          Case documents
+          <span class="counter" id="selCounter" aria-live="polite">0/3 selected</span>
+        </h2>
+
+        <button type="button" class="dropzone" id="dropzone">
+          <svg class="icon"><use href="#i-upload"/></svg>
+          <strong>Click to upload</strong> or drag PDFs here
+        </button>
+        <input type="file" id="pdfUpload" accept="application/pdf,.pdf" multiple hidden aria-label="Upload PDF files" />
+
+        <div class="docs-toolbar" id="docsToolbar" hidden></div>
+        <div class="docs-list" id="docsList"></div>
+        <div class="lock-note" id="lockNote" hidden>This matter is tied to its documents. Start a new matter to review different ones.</div>
+      </section>
     </aside>
-
 
     <!-- Chat -->
     <section class="chat-section">
-      <div class="active-user" id="activeUser"></div>
+      <div id="chatContainer" class="chat-container" role="log" aria-live="polite" aria-label="Conversation"></div>
 
       <div id="chatContainer" class="chat-container">
         <div class="message assistant">
           Hi 👋
           Upload a PDF and start asking questions from it.
         </div>
-      </div>
+      </footer>
     </section>
-  </main>
-
+  </div>
 
   <footer class="chat-input-bar">
 

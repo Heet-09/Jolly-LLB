@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Sign Up | PDF AI Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign up | Briefly</title>
+  <link rel="icon" type="image/svg+xml" href="mascot.svg" />
   <link rel="stylesheet" href="styles.css" />
     <link href="https://fonts.googleapis.com" rel="stylesheet">
   <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
@@ -14,28 +16,44 @@
 <body class="auth-page">
    <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">Jolly LLB</h2>
 
-  <div class="auth-box">
-    <h2>Sign Up</h2>
+  <main class="auth-box">
+    <div class="auth-brand">
+      <img class="auth-mascot" src="mascot.svg" alt="" width="64" height="64" />
+      <span>Briefly</span>
+    </div>
+    <h1>Create your account</h1>
+    <p class="subtitle">Upload contracts and filings, then ask questions with page-level citations.</p>
 
-    <input
-      type="text"
-      id="signupUsername"
-      placeholder="Choose a username"
-    />
+    <form id="authForm" data-mode="signup" novalidate>
+      <div class="form-error" id="formError" role="alert" hidden></div>
 
-    <input
-      type="password"
-      id="signupPassword"
-      placeholder="Choose a password"
-    />
+      <div class="field" id="usernameField">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" autofocus
+               autocapitalize="none" spellcheck="false" placeholder="Choose a username" />
+        <div class="field-error" id="usernameError" role="alert"></div>
+      </div>
 
-    <button onclick="signup()">Create Account</button>
+      <div class="field" id="passwordField">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password" autocomplete="new-password"
+                 placeholder="Choose a password" aria-describedby="strengthText" />
+          <button type="button" class="icon-btn toggle-pw" id="togglePw" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="strength" id="strength" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="strength-text" id="strengthText">Use 8+ characters with a mix of letters, numbers and symbols.</div>
+        <div class="field-error" id="passwordError" role="alert"></div>
+      </div>
 
-    <p>
-      Already have an account?
-      <a href="login.html">Login</a>
+      <button type="submit" class="btn btn-primary auth-submit" id="submitBtn">Create account</button>
+    </form>
+
+    <p class="auth-foot">
+      Already have an account? <a href="/login">Log in</a>
     </p>
-  </div>
+    <p class="disclaimer">AI-generated answers may contain errors and are not legal advice.</p>
+  </main>
 
   <script src="auth.js"></script>
 </body>
