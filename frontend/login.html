@@ -2,40 +2,53 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Login | PDF AI Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log in | Briefly</title>
+  <link rel="icon" type="image/svg+xml" href="mascot.svg" />
   <link rel="stylesheet" href="styles.css" />
-    <link href="https://fonts.googleapis.com" rel="stylesheet">
-  <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
-  <!-- <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/> -->
-  <!-- <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/> -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    var t = localStorage.getItem("theme");
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    if (localStorage.getItem("token")) window.location.replace("/");
+  </script>
 </head>
 <body class="auth-page">
-      <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em]">Jolly LLB</h2>
 
-  <div class="auth-box">
-    <h2>Login</h2>
+  <main class="auth-box">
+    <div class="auth-brand">
+      <img class="auth-mascot" src="mascot.svg" alt="" width="64" height="64" />
+      <span>Briefly</span>
+    </div>
+    <h1>Welcome back</h1>
+    <p class="subtitle">Sign in to review and question your legal documents.</p>
 
-    <input
-      type="text"
-      id="loginUsername"
-      placeholder="Enter your username"
-    />
+    <form id="authForm" data-mode="login" novalidate>
+      <div class="form-error" id="formError" role="alert" hidden></div>
 
-    <input
-      type="password"
-      id="loginPassword"
-      placeholder="Enter your password"
-    />
+      <div class="field" id="usernameField">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" autofocus
+               autocapitalize="none" spellcheck="false" placeholder="Your username" />
+        <div class="field-error" id="usernameError" role="alert"></div>
+      </div>
 
-    <button onclick="login()">Login</button>
+      <div class="field" id="passwordField">
+        <label for="password">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Your password" />
+          <button type="button" class="icon-btn toggle-pw" id="togglePw" aria-label="Show password" aria-pressed="false"></button>
+        </div>
+        <div class="field-error" id="passwordError" role="alert"></div>
+      </div>
 
-    <p>
-      Don’t have an account?
-      <a href="signup.html">Sign up</a>
+      <button type="submit" class="btn btn-primary auth-submit" id="submitBtn">Log in</button>
+    </form>
+
+    <p class="auth-foot">
+      Don’t have an account? <a href="/signup">Sign up</a>
     </p>
-  </div>
+    <p class="disclaimer">AI-generated answers may contain errors and are not legal advice.</p>
+  </main>
 
   <script src="auth.js"></script>
 </body>

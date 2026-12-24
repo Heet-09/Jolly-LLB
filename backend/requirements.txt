@@ -1,12 +1,24 @@
-fastapi
+--extra-index-url https://download.pytorch.org/whl/cpu
+fastapi>=0.115
 uvicorn
 python-multipart
 python-dotenv
+sqlalchemy
+pymysql
+cryptography
 langchain
 langchain-community
 langchain-groq
 langchain-huggingface
 langchain-chroma
+chromadb
 langchain-text-splitters
 pypdf
-chromadb
+sentence-transformers
+pdfplumber
+rank_bm25
+pydantic-settings
+pyjwt
+argon2-cffi
+boto3
+psutil
