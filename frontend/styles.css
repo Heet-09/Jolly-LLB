@@ -82,57 +82,6 @@ body {
   color: var(--text);
   display: flex;
   flex-direction: column;
-}
-
-/* ===== Top Bar ===== */
-.topbar {
-  height: 64px;
-  background: #020617;
-  border-bottom: 1px solid var(--border);
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between; /* logo on left, profile on right */
-  align-items: center;            /* vertical center */
-  padding: 10px 20px;
-}
-
-.logo {
-  font-weight: 600;
-  font-size: 16px;
-}
-
-
-.profile {
-  display: flex;
-  align-items: center;  /* align logout + image vertically */
-  gap: 12px;            /* space between button and icon */
-}
-
-.upload-box {
-  display: flex;
-  gap: 10px;
-}
-
-.upload-box input {
-  color: var(--muted);
-}
-
-.upload-box button {
-  background: var(--user);
-  border: none;
-  color: white;
-  padding: 8px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-
-/* ===== Messages ===== */
-.message {
-  max-width: 80%;
-  padding: 14px 16px;
-  border-radius: 14px;
   font-size: 14px;
 }
 
