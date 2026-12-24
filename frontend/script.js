@@ -330,6 +330,7 @@ function currentDocIds() {
 function setStreaming(on) {
   streaming = on;
   sendBtn.classList.toggle("stop", on);
+  document.querySelector(".composer")?.classList.toggle("busy", on);
   sendBtn.setAttribute("aria-label", on ? "Stop generating" : "Send message");
   sendBtn.replaceChildren(icon(on ? "stop" : "send", "icon"));
   updateComposer();
@@ -926,13 +927,51 @@ function startNewChat() {
    Sidebar (mobile), user menu, theme
 --------------------------------------------------------- */
 function toggleSidebar(open) {
+  if (!isMobile()) {
+    const wrap = document.querySelector(".chat-wrapper");
+    wrap.classList.toggle("collapsed", !open);
+    localStorage.setItem("sidebarCollapsed", open ? "0" : "1");
+    $("menuToggle").setAttribute("aria-expanded", String(open));
+    return;
+  }
   $("sidebar").classList.toggle("open", open);
   $("sidebarBackdrop").classList.toggle("show", open);
   $("menuToggle").setAttribute("aria-expanded", String(open));
 }
 
 function setupChrome() {
-  $("menuToggle").addEventListener("click", () => toggleSidebar(!$("sidebar").classList.contains("open")));
+  const wrap = document.querySelector(".chat-wrapper");
+  const savedW = parseInt(localStorage.getItem("sidebarW"), 10);
+  if (savedW) document.documentElement.style.setProperty("--sidebar-w", savedW + "px");
+  if (localStorage.getItem("sidebarCollapsed") === "1") wrap.classList.add("collapsed");
+  $("menuToggle").setAttribute("aria-expanded", String(isMobile() || !wrap.classList.contains("collapsed")));
+  $("menuToggle").addEventListener("click", () => {
+    toggleSidebar(isMobile() ? !$("sidebar").classList.contains("open") : wrap.classList.contains("collapsed"));
+  });
+
+  const rz = $("sidebarResizer");
+  rz.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    rz.setPointerCapture(e.pointerId);
+    wrap.classList.add("resizing");
+    const left = wrap.getBoundingClientRect().left;
+    const move = ev => {
+      const w = Math.min(560, Math.max(220, ev.clientX - left));
+      document.documentElement.style.setProperty("--sidebar-w", w + "px");
+    };
+    const up = () => {
+      wrap.classList.remove("resizing");
+      rz.removeEventListener("pointermove", move);
+      rz.removeEventListener("pointerup", up);
+      localStorage.setItem("sidebarW", parseInt(getComputedStyle($("sidebar")).width, 10));
+    };
+    rz.addEventListener("pointermove", move);
+    rz.addEventListener("pointerup", up);
+  });
+  rz.addEventListener("dblclick", () => {
+    document.documentElement.style.removeProperty("--sidebar-w");
+    localStorage.removeItem("sidebarW");
+  });
   $("sidebarBackdrop").addEventListener("click", () => toggleSidebar(false));
 
   $("userName").textContent = USERNAME;
