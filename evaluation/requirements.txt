@@ -1,0 +1,8 @@
+# Evaluation-only dependencies (on top of backend/requirements.txt)
+ragas>=0.4,<0.5
+pandas
+rapidfuzz
+matplotlib
+openai
+langchain-openai
+langchain-google-genai
