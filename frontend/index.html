@@ -39,7 +39,7 @@
   <!-- Top Bar -->
   <header class="topbar">
     <div class="topbar-left">
-      <button class="icon-btn" id="menuToggle" aria-label="Open sidebar" aria-controls="sidebar" aria-expanded="false">
+      <button class="icon-btn" id="menuToggle" aria-label="Toggle sidebar" title="Toggle sidebar" aria-controls="sidebar" aria-expanded="false">
         <svg class="icon"><use href="#i-menu"/></svg>
       </button>
       <div class="logo">
@@ -94,6 +94,7 @@
         <div class="lock-note" id="lockNote" hidden>This matter is tied to its documents. Start a new matter to review different ones.</div>
       </section>
     </aside>
+    <div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize"></div>
 
     <!-- Chat -->
     <section class="chat-section">
@@ -103,6 +104,7 @@
         <div class="composer-inner">
           <div class="chips" id="chips" aria-label="Selected documents"></div>
           <div class="input-row">
+            <div class="walker" id="walker" aria-hidden="true"><img src="mascot.svg" alt="" width="34" height="34" /></div>
             <label for="question" class="sr-only">Ask a question</label>
             <textarea id="question" rows="1" placeholder="Ask about a clause, party, date, obligation…"></textarea>
             <button class="send-btn" id="sendBtn" aria-label="Send message" disabled>

@@ -47,8 +47,12 @@ app_production_plan.md
 reason_for_stopping.md
 rag_production_ready.md
 
-#evaluation
-evaluation/
+# evaluation: local outputs only
+evaluation/.chroma/
+evaluation/results/
+evaluation/drafts/
+evaluation/text/
+evaluation/testset_draft.csv
 
 PROJECT_SUMMARY.md 
 ca.pem
