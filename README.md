@@ -48,8 +48,9 @@ project/
 │   └── styles.css       # Look and feel
 │
 └── evaluation/          # Testing & quality checks
-    ├── run_rag_eval.py  # Tests if the AI answers correctly
-    └── tests.csv        # Test questions and expected answers
+    ├── README.md        # How to run the evaluation with your own LLM
+    ├── run_eval.py      # Tests if the AI answers correctly
+    └── golden.jsonl     # Test questions and expected answers
 ```
 
 ### Key Folders Explained:
